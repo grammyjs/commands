@@ -800,6 +800,42 @@ describe("Command", () => {
         },
       );
     });
+
+    it("should keep line breaks in the rest of the message", () => {
+      m.text = "/echo line1\nline2";
+      const ctx = new Context(update, api, me);
+      assertEquals(
+        Command.findMatchingCommand("echo", options, ctx),
+        {
+          command: "echo",
+          rest: "line1\nline2",
+        },
+      );
+    });
+
+    it("should match a command whose arguments start on the next line", () => {
+      m.text = "/echo\nhello world";
+      const ctx = new Context(update, api, me);
+      assertEquals(
+        Command.findMatchingCommand("echo", options, ctx),
+        {
+          command: "echo",
+          rest: "hello world",
+        },
+      );
+    });
+
+    it("should match a command separated from its arguments by a tab", () => {
+      m.text = "/echo\thello";
+      const ctx = new Context(update, api, me);
+      assertEquals(
+        Command.findMatchingCommand("echo", options, ctx),
+        {
+          command: "echo",
+          rest: "hello",
+        },
+      );
+    });
   });
 
   describe("default handler", () => {

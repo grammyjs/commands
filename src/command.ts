@@ -395,7 +395,7 @@ export class Command<C extends Context = Context> implements MiddlewareObj<C> {
     const commandNames = ensureArray(command);
     const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const commandRegex = new RegExp(
-      `${escapedPrefix}(?<command>[^@ ]+)(?:@(?<username>[^\\s]*))?(?<rest>.*)`,
+      `${escapedPrefix}(?<command>[^@\\s]+)(?:@(?<username>[^\\s]*))?(?<rest>[\\s\\S]*)`,
       "g",
     );
 

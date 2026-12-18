@@ -107,6 +107,13 @@ describe("Command", () => {
         assert(Command.hasCommand("start", options)(ctx));
       });
 
+      it("should match a targeted command regardless of username case", () => {
+        m.text = "/start@BOT";
+        m.entities = [{ type: "bot_command", offset: 0, length: 10 }];
+        const ctx = new Context(update, api, me);
+        assert(Command.hasCommand("start", options)(ctx));
+      });
+
       it("should not match a regular targeted command in the middle of the message", () => {
         m.text = "blabla /start@bot";
         m.entities = [{ type: "bot_command", offset: 7, length: 10 }];
@@ -579,6 +586,12 @@ describe("Command", () => {
 
     it("does not match an incorrect regex pattern", () => {
       assertFalse(matchesPattern("start", /other/));
+    });
+
+    it("matches a mixed-case string pattern when ignoring case", () => {
+      assert(matchesPattern("start", "Start", true));
+      assert(matchesPattern("START", "Start", true));
+      assertFalse(matchesPattern("start", "Start", false));
     });
   });
 

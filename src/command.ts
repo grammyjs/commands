@@ -404,7 +404,10 @@ export class Command<C extends Context = Context> implements MiddlewareObj<C> {
     if (!firstCommand) return null;
 
     if (!firstCommand.username && targetedCommands === "required") return null;
-    if (firstCommand.username && firstCommand.username !== ctx.me.username) {
+    if (
+      firstCommand.username &&
+      firstCommand.username.toLowerCase() !== ctx.me.username?.toLowerCase()
+    ) {
       return null;
     }
     if (firstCommand.username && targetedCommands === "ignored") return null;

@@ -55,12 +55,15 @@ export function matchesPattern(
   pattern: string | RegExp,
   ignoreCase = false,
 ) {
-  const transformedValue = ignoreCase ? value.toLowerCase() : value;
-  const transformedPattern =
-    pattern instanceof RegExp && ignoreCase && !pattern.flags.includes("i")
-      ? new RegExp(pattern, pattern.flags + "i")
-      : pattern;
-  return typeof transformedPattern === "string"
-    ? transformedValue === transformedPattern
-    : transformedPattern.test(transformedValue);
+  if (typeof pattern === "string") {
+    return ignoreCase
+      ? value.toLowerCase() === pattern.toLowerCase()
+      : value === pattern;
+  }
+  const flags = ignoreCase && !pattern.flags.includes("i")
+    ? pattern.flags + "i"
+    : pattern.flags;
+  // Test with a fresh copy so a global or sticky pattern does not carry
+  // its lastIndex over from a previous match attempt
+  return new RegExp(pattern.source, flags).test(value);
 }

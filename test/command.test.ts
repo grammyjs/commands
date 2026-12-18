@@ -580,6 +580,18 @@ describe("Command", () => {
     it("does not match an incorrect regex pattern", () => {
       assertFalse(matchesPattern("start", /other/));
     });
+
+    it("matches a string pattern ignoring case on both sides", () => {
+      assert(matchesPattern("start", "Start", true));
+      assert(matchesPattern("START", "start", true));
+    });
+
+    it("matches a global regex pattern repeatedly", () => {
+      const pattern = /delete_(.*)/g;
+      assert(matchesPattern("delete_123", pattern));
+      assert(matchesPattern("delete_123", pattern));
+      assertEquals(pattern.lastIndex, 0);
+    });
   });
 
   describe("isApiCompliant", () => {
@@ -763,6 +775,17 @@ describe("Command", () => {
           ),
         },
       );
+    });
+
+    it("should handle a global regex command repeatedly", () => {
+      m.text = "/start_123";
+      const ctx = new Context(update, api, me);
+      const pattern = /start_(\d{3})/g;
+      for (let i = 0; i < 2; i++) {
+        const result = Command.findMatchingCommand(pattern, options, ctx);
+        assertExists(result);
+        assertEquals(result.match?.[1], "123");
+      }
     });
 
     it("should handle a targeted command with a param that contains an @", () => {

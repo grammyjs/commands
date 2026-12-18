@@ -424,7 +424,8 @@ export class Command<C extends Context = Context> implements MiddlewareObj<C> {
       return {
         command: matchingCommand,
         rest: firstCommand.rest.trim(),
-        match: matchingCommand.exec(txt),
+        match: new RegExp(matchingCommand.source, matchingCommand.flags)
+          .exec(txt),
       };
     }
 

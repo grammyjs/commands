@@ -56,10 +56,11 @@ export function matchesPattern(
   ignoreCase = false,
 ) {
   const transformedValue = ignoreCase ? value.toLowerCase() : value;
-  const transformedPattern =
-    pattern instanceof RegExp && ignoreCase && !pattern.flags.includes("i")
-      ? new RegExp(pattern, pattern.flags + "i")
-      : pattern;
+  const transformedPattern = typeof pattern === "string"
+    ? (ignoreCase ? pattern.toLowerCase() : pattern)
+    : ignoreCase && !pattern.flags.includes("i")
+    ? new RegExp(pattern, pattern.flags + "i")
+    : pattern;
   return typeof transformedPattern === "string"
     ? transformedValue === transformedPattern
     : transformedPattern.test(transformedValue);
